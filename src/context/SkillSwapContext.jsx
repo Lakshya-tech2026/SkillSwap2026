@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { STORAGE_KEY, THEME_STORAGE_KEY } from '../config/constants';
+import { BOOKING_STATUS, STORAGE_KEY, THEME_STORAGE_KEY } from '../config/constants';
 import { createInitialState } from '../data/seedData';
 import {
   bookSession as engineBookSession,
@@ -25,7 +25,65 @@ function loadPersistedState() {
         Array.isArray(parsed.transactions) &&
         parsed.activeMemberId
       ) {
-        return parsed;
+        const fresh = createInitialState(Date.now());
+        const memberIds = new Set(fresh.members.map((member) => member.id));
+        const seedOfferIds = new Set(fresh.offers.map((offer) => offer.id));
+        const bookings = parsed.bookings.filter(
+          (booking) =>
+            memberIds.has(booking.learnerId) && memberIds.has(booking.mentorId)
+        );
+        const bookedSlotIds = new Set(
+          bookings
+            .filter((booking) => booking.status !== BOOKING_STATUS.CANCELLED)
+            .map((booking) => booking.slotId)
+        );
+        const savedOffers = new Map(parsed.offers.map((offer) => [offer.id, offer]));
+        const seedOffers = fresh.offers.map((offer) => {
+          const savedOffer = savedOffers.get(offer.id);
+          if (!savedOffer) return offer;
+          const savedSlots = new Map((savedOffer.slots || []).map((slot) => [slot.id, slot]));
+          return {
+            ...offer,
+            slots: offer.slots.map((slot) => {
+              const savedSlot = savedSlots.get(slot.id);
+              if (!savedSlot) return slot;
+              if (
+                savedSlot.isBooked &&
+                !bookedSlotIds.has(savedSlot.id) &&
+                !String(savedSlot.bookingId || '').startsWith('EXT-')
+              ) {
+                return slot;
+              }
+              return savedSlot;
+            }),
+            ratings: savedOffer.ratings?.length ? savedOffer.ratings : offer.ratings,
+          };
+        });
+        const customOffers = parsed.offers
+          .filter(
+            (offer) =>
+              memberIds.has(offer.mentorId) &&
+              !seedOfferIds.has(offer.id)
+          )
+          .map((offer) => ({ ...offer }));
+        const sanitized = {
+          ...parsed,
+          activeMemberId: memberIds.has(parsed.activeMemberId) ? parsed.activeMemberId : 'aryan',
+          members: fresh.members,
+          offers: [
+            ...seedOffers,
+            ...customOffers,
+          ],
+          bookings,
+          transactions: parsed.transactions.filter(
+            (transaction) => memberIds.has(transaction.memberId)
+          ),
+          notifications: (parsed.notifications || []).filter(
+            (notification) => memberIds.has(notification.memberId)
+          ),
+        };
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(sanitized));
+        return sanitized;
       }
     }
   } catch {
@@ -228,7 +286,7 @@ export function SkillSwapProvider({ children }) {
     } catch {
       // Ignore storage errors
     }
-    showToast('info', 'Demo Data Restored', 'All members, credits, offers, and sessions have been reset to the starting state.');
+    showToast('info', 'Demo Data Restored', 'All demo members, credits, offers, and sessions have been reset to the starting state.');
   };
 
   const value = {

@@ -4,7 +4,6 @@ import {
   Bell,
   CalendarCheck,
   CheckCheck,
-  ChevronDown,
   Coins,
   Compass,
   GraduationCap,
@@ -18,7 +17,6 @@ import {
   X,
 } from 'lucide-react';
 import { useSkillSwap } from '../context/SkillSwapContext';
-import { getMemberWalletBalance } from '../utils/skillSwapEngine';
 import ConfirmDialog from './ConfirmDialog';
 import Toast from './Toast';
 
@@ -38,18 +36,16 @@ export default function Layout({ children }) {
     memberNotifications,
     darkMode,
     setDarkMode,
-    switchMember,
     markNotificationsRead,
     resetDemoData,
+    switchMember,
   } = useSkillSwap();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [memberOpen, setMemberOpen] = useState(false);
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
 
   const notifRef = useRef(null);
-  const memberRef = useRef(null);
 
   const unreadCount = memberNotifications.filter((n) => !n.read).length;
 
@@ -57,9 +53,6 @@ export default function Layout({ children }) {
     const handleOutside = (e) => {
       if (notifRef.current && !notifRef.current.contains(e.target)) {
         setNotifOpen(false);
-      }
-      if (memberRef.current && !memberRef.current.contains(e.target)) {
-        setMemberOpen(false);
       }
     };
     document.addEventListener('mousedown', handleOutside);
@@ -218,67 +211,25 @@ export default function Layout({ children }) {
                 <span className="hidden sm:inline">Credits</span>
               </NavLink>
 
-              {/* Member Switcher Dropdown */}
-              <div className="relative" ref={memberRef}>
-                <button
-                  type="button"
-                  onClick={() => setMemberOpen((v) => !v)}
-                  aria-label="Switch demo member"
-                  aria-expanded={memberOpen}
-                  className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1.5 text-left text-xs font-semibold text-[#27235C] shadow-2xs transition hover:border-amber-300 hover:bg-amber-50/40 sm:gap-2 sm:px-3 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-amber-700"
+              {/* Demo member switcher */}
+              <div className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#27235C] sm:px-3 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <span
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${activeMember.avatarBg} text-[10px] font-bold text-white`}
                 >
-                  <span
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${activeMember.avatarBg} text-[10px] font-bold text-white`}
-                  >
-                    {activeMember.initials}
-                  </span>
-                  <span className="max-w-[56px] truncate sm:max-w-none">{activeMember.name}</span>
-                  <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                </button>
-
-                {memberOpen && (
-                  <div className="absolute right-0 mt-2 w-72 overflow-hidden rounded-2xl border border-amber-100 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900">
-                    <div className="px-3 py-2 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-                      Switch Demo Member
-                    </div>
-                    {state.members.map((member) => {
-                      const isCurrent = member.id === activeMember.id;
-                      const bal = getMemberWalletBalance(state, member.id);
-                      return (
-                        <button
-                          key={member.id}
-                          type="button"
-                          onClick={() => {
-                            switchMember(member.id);
-                            setMemberOpen(false);
-                          }}
-                          className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${
-                            isCurrent
-                              ? 'bg-[#FFF4E6] text-[#27235C] dark:bg-amber-950/50 dark:text-amber-100'
-                              : 'hover:bg-slate-50 dark:hover:bg-slate-800'
-                          }`}
-                        >
-                          <div
-                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${member.avatarBg} text-xs font-bold text-white`}
-                          >
-                            {member.initials}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-sm font-bold">{member.name}</span>
-                              <span className="rounded-full bg-amber-100/80 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-slate-800 dark:text-amber-300">
-                                {bal} cr
-                              </span>
-                            </div>
-                            <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-                              {member.skills.join(' · ')}
-                            </p>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
+                  {activeMember.initials}
+                </span>
+                <select
+                  aria-label="Switch demo member"
+                  value={activeMember.id}
+                  onChange={(event) => switchMember(event.target.value)}
+                  className="max-w-[76px] cursor-pointer appearance-none bg-transparent outline-none sm:max-w-[120px]"
+                >
+                  {state.members.map((member) => (
+                    <option key={member.id} value={member.id}>
+                      {member.name}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               {/* Notifications Dropdown */}
@@ -409,7 +360,7 @@ export default function Layout({ children }) {
       <ConfirmDialog
         open={resetDialogOpen}
         title="Reset Demo Data?"
-        message="This will restore all 5 demo members to 10 starting credits, clear all user bookings, transactions, ratings, and custom offers, and reload the original skill marketplace."
+        message="This will restore all demo members to 10 starting credits, clear bookings, transactions, ratings, and custom offers, and reload the peer skill marketplace."
         confirmLabel="Yes, Reset Data"
         onConfirm={() => {
           resetDemoData();

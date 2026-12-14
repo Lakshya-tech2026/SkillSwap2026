@@ -18,7 +18,7 @@ import {
   Users,
   Wallet,
 } from 'lucide-react';
-import { BOOKING_STATUS, ROLL_NUMBER } from '../config/constants';
+import { BOOKING_STATUS, ENROLLMENT_ID, ROLL_NUMBER } from '../config/constants';
 import { useSkillSwap } from '../context/SkillSwapContext';
 import BookingModal from '../components/BookingModal';
 import CategoryIcon from '../components/CategoryIcon';
@@ -107,6 +107,9 @@ export default function Dashboard() {
               </span>
               <span className="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 dark:border-amber-700 dark:bg-amber-950/70 dark:text-amber-200">
                 Roll Number: {ROLL_NUMBER}
+              </span>
+              <span className="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 dark:border-amber-700 dark:bg-amber-950/70 dark:text-amber-200">
+                Enrollment ID: {ENROLLMENT_ID}
               </span>
             </div>
 
@@ -223,7 +226,7 @@ export default function Dashboard() {
                 </div>
                 <div>
                   <p className="font-display text-sm font-extrabold text-[#27235C] dark:text-white">
-                    {state.members.length} Peers
+                    {state.members.length} {state.members.length === 1 ? 'Peer' : 'Peers'}
                   </p>
                   <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
                     Active Mentors
@@ -273,7 +276,7 @@ export default function Dashboard() {
                 </div>
                 <div className="min-w-0">
                   <p className="font-display text-xs font-extrabold text-[#27235C] dark:text-white">
-                    {state.members.length} Peers
+                    {state.members.length} {state.members.length === 1 ? 'Peer' : 'Peers'}
                   </p>
                   <p className="truncate text-[10px] text-slate-500">Active Mentors</p>
                 </div>
@@ -453,7 +456,7 @@ export default function Dashboard() {
             {
               step: '01',
               title: 'Find & Connect',
-              desc: 'Search 14+ student-led skills by category, level, cost, or rating and pick an open 7-day slot.',
+              desc: 'Explore student-led skills from Lakshya Chandra and other peers by category, level, cost, or rating.',
             },
             {
               step: '02',

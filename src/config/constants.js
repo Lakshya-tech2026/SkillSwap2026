@@ -1,5 +1,6 @@
 // Easily edit your Roll Number here — displayed prominently on the landing page
-export const ROLL_NUMBER = '[INSERT YOUR ROLL NUMBER]';
+export const ROLL_NUMBER = '39';
+export const ENROLLMENT_ID = '2601070039';
 
 export const STARTING_CREDITS = 10;
 export const MAX_ACTIVE_BOOKINGS = 3;
